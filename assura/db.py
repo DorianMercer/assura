@@ -28,3 +28,17 @@ def connect(path: str = ":memory:") -> sqlite3.Connection:
 
 def _now() -> str:
     return datetime.datetime.now().replace(microsecond=0).isoformat()
+
+
+
+def add_policyholder(conn, name, email, phone=None, dob=None, risk_class="standard") -> int:
+    cur = conn.execute(
+        "INSERT INTO policyholders (name, email, phone, dob, risk_class, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+        (name, email, phone, dob, risk_class, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_policyholder(conn, pid) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM policyholders WHERE id = ?", (pid,)).fetchone()
+    return dict(row) if row else None
