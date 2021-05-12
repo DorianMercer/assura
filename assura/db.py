@@ -49,3 +49,16 @@ def add_agent(conn, name, email=None, branch=None) -> int:
     cur = conn.execute("INSERT INTO agents (name, email, branch) VALUES (?, ?, ?)", (name, email, branch))
     conn.commit()
     return cur.lastrowid
+
+
+
+def add_product(conn, code, name, line, base_rate_cents) -> int:
+    cur = conn.execute("INSERT INTO products (code, name, line, base_rate_cents) VALUES (?, ?, ?, ?)",
+                       (code, name, line, base_rate_cents))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_product(conn, product_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
+    return dict(row) if row else None

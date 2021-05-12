@@ -1,0 +1,7 @@
+CREATE TABLE products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  line TEXT NOT NULL DEFAULT 'auto',
+  base_rate_cents INTEGER NOT NULL
+);
