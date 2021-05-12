@@ -42,3 +42,10 @@ def add_policyholder(conn, name, email, phone=None, dob=None, risk_class="standa
 def get_policyholder(conn, pid) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM policyholders WHERE id = ?", (pid,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_agent(conn, name, email=None, branch=None) -> int:
+    cur = conn.execute("INSERT INTO agents (name, email, branch) VALUES (?, ?, ?)", (name, email, branch))
+    conn.commit()
+    return cur.lastrowid
