@@ -62,3 +62,17 @@ def add_product(conn, code, name, line, base_rate_cents) -> int:
 def get_product(conn, product_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM products WHERE id = ?", (product_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_coverage(conn, product_id, name, limit_cents, deductible_cents=0, coinsurance_pct=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO coverages (product_id, name, limit_cents, deductible_cents, coinsurance_pct) VALUES (?, ?, ?, ?, ?)",
+        (product_id, name, limit_cents, deductible_cents, coinsurance_pct))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_coverage(conn, coverage_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM coverages WHERE id = ?", (coverage_id,)).fetchone()
+    return dict(row) if row else None
