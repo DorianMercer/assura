@@ -148,3 +148,9 @@ def policy_risk_factors(conn, policy_id) -> List[Dict]:
         "SELECT rf.* FROM policy_risk_factors prf JOIN risk_factors rf ON prf.risk_factor_id = rf.id "
         "WHERE prf.policy_id = ?", (policy_id,))
     return [dict(r) for r in rows]
+
+
+
+def log_event(conn, kind, detail="") -> None:
+    conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
+    conn.commit()
