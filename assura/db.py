@@ -76,3 +76,31 @@ def add_coverage(conn, product_id, name, limit_cents, deductible_cents=0, coinsu
 def get_coverage(conn, coverage_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM coverages WHERE id = ?", (coverage_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_policy(conn, policy_no, policyholder_id, product_id, agent_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO policies (policy_no, policyholder_id, product_id, agent_id, created_at) VALUES (?, ?, ?, ?, ?)",
+        (policy_no, policyholder_id, product_id, agent_id, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_policy(conn, policy_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM policies WHERE id = ?", (policy_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_policy_premium(conn, policy_id, premium_cents) -> None:
+    conn.execute("UPDATE policies SET premium_cents = ? WHERE id = ?", (premium_cents, policy_id))
+    conn.commit()
+
+
+def set_policy_status(conn, policy_id, status) -> None:
+    conn.execute("UPDATE policies SET status = ? WHERE id = ?", (status, policy_id))
+    conn.commit()
+
+
+def policies_by_status(conn, status) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM policies WHERE status = ? ORDER BY id DESC", (status,))]
