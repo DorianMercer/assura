@@ -104,3 +104,22 @@ def set_policy_status(conn, policy_id, status) -> None:
 
 def policies_by_status(conn, status) -> List[Dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM policies WHERE status = ? ORDER BY id DESC", (status,))]
+
+
+
+def add_policy_coverage(conn, policy_id, coverage_id, limit_cents, deductible_cents=0, coinsurance_pct=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO policy_coverages (policy_id, coverage_id, limit_cents, deductible_cents, coinsurance_pct) "
+        "VALUES (?, ?, ?, ?, ?)", (policy_id, coverage_id, limit_cents, deductible_cents, coinsurance_pct))
+    conn.commit()
+    return cur.lastrowid
+
+
+def policy_coverage(conn, policy_id, coverage_id) -> Optional[Dict]:
+    row = conn.execute(
+        "SELECT * FROM policy_coverages WHERE policy_id = ? AND coverage_id = ?", (policy_id, coverage_id)).fetchone()
+    return dict(row) if row else None
+
+
+def policy_coverages(conn, policy_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM policy_coverages WHERE policy_id = ?", (policy_id,))]
