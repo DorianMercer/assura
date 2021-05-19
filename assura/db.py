@@ -123,3 +123,28 @@ def policy_coverage(conn, policy_id, coverage_id) -> Optional[Dict]:
 
 def policy_coverages(conn, policy_id) -> List[Dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM policy_coverages WHERE policy_id = ?", (policy_id,))]
+
+
+
+def add_risk_factor(conn, code, name, multiplier=1.0) -> int:
+    cur = conn.execute("INSERT INTO risk_factors (code, name, multiplier) VALUES (?, ?, ?)", (code, name, multiplier))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_risk_factor(conn, code) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM risk_factors WHERE code = ?", (code,)).fetchone()
+    return dict(row) if row else None
+
+
+def attach_risk_factor(conn, policy_id, risk_factor_id) -> None:
+    conn.execute("INSERT OR IGNORE INTO policy_risk_factors (policy_id, risk_factor_id) VALUES (?, ?)",
+                 (policy_id, risk_factor_id))
+    conn.commit()
+
+
+def policy_risk_factors(conn, policy_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT rf.* FROM policy_risk_factors prf JOIN risk_factors rf ON prf.risk_factor_id = rf.id "
+        "WHERE prf.policy_id = ?", (policy_id,))
+    return [dict(r) for r in rows]
