@@ -76,3 +76,81 @@ def add_coverage(conn, product_id, name, limit_cents, deductible_cents=0, coinsu
 def get_coverage(conn, coverage_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM coverages WHERE id = ?", (coverage_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_policy(conn, policy_no, policyholder_id, product_id, agent_id=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO policies (policy_no, policyholder_id, product_id, agent_id, created_at) VALUES (?, ?, ?, ?, ?)",
+        (policy_no, policyholder_id, product_id, agent_id, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_policy(conn, policy_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM policies WHERE id = ?", (policy_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_policy_premium(conn, policy_id, premium_cents) -> None:
+    conn.execute("UPDATE policies SET premium_cents = ? WHERE id = ?", (premium_cents, policy_id))
+    conn.commit()
+
+
+def set_policy_status(conn, policy_id, status) -> None:
+    conn.execute("UPDATE policies SET status = ? WHERE id = ?", (status, policy_id))
+    conn.commit()
+
+
+def policies_by_status(conn, status) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM policies WHERE status = ? ORDER BY id DESC", (status,))]
+
+
+
+def add_policy_coverage(conn, policy_id, coverage_id, limit_cents, deductible_cents=0, coinsurance_pct=0) -> int:
+    cur = conn.execute(
+        "INSERT INTO policy_coverages (policy_id, coverage_id, limit_cents, deductible_cents, coinsurance_pct) "
+        "VALUES (?, ?, ?, ?, ?)", (policy_id, coverage_id, limit_cents, deductible_cents, coinsurance_pct))
+    conn.commit()
+    return cur.lastrowid
+
+
+def policy_coverage(conn, policy_id, coverage_id) -> Optional[Dict]:
+    row = conn.execute(
+        "SELECT * FROM policy_coverages WHERE policy_id = ? AND coverage_id = ?", (policy_id, coverage_id)).fetchone()
+    return dict(row) if row else None
+
+
+def policy_coverages(conn, policy_id) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM policy_coverages WHERE policy_id = ?", (policy_id,))]
+
+
+
+def add_risk_factor(conn, code, name, multiplier=1.0) -> int:
+    cur = conn.execute("INSERT INTO risk_factors (code, name, multiplier) VALUES (?, ?, ?)", (code, name, multiplier))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_risk_factor(conn, code) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM risk_factors WHERE code = ?", (code,)).fetchone()
+    return dict(row) if row else None
+
+
+def attach_risk_factor(conn, policy_id, risk_factor_id) -> None:
+    conn.execute("INSERT OR IGNORE INTO policy_risk_factors (policy_id, risk_factor_id) VALUES (?, ?)",
+                 (policy_id, risk_factor_id))
+    conn.commit()
+
+
+def policy_risk_factors(conn, policy_id) -> List[Dict]:
+    rows = conn.execute(
+        "SELECT rf.* FROM policy_risk_factors prf JOIN risk_factors rf ON prf.risk_factor_id = rf.id "
+        "WHERE prf.policy_id = ?", (policy_id,))
+    return [dict(r) for r in rows]
+
+
+
+def log_event(conn, kind, detail="") -> None:
+    conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
+    conn.commit()
