@@ -154,3 +154,31 @@ def policy_risk_factors(conn, policy_id) -> List[Dict]:
 def log_event(conn, kind, detail="") -> None:
     conn.execute("INSERT INTO events (kind, detail, at) VALUES (?, ?, ?)", (kind, detail, _now()))
     conn.commit()
+
+
+
+def add_claim(conn, claim_no, policy_id, amount_cents, incident_date=None, description=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO claims (claim_no, policy_id, incident_date, reported_date, description, amount_cents) "
+        "VALUES (?, ?, ?, ?, ?, ?)", (claim_no, policy_id, incident_date, _now(), description, amount_cents))
+    conn.commit()
+    return cur.lastrowid
+
+
+def get_claim(conn, claim_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM claims WHERE id = ?", (claim_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def set_claim_status(conn, claim_id, status) -> None:
+    conn.execute("UPDATE claims SET status = ? WHERE id = ?", (status, claim_id))
+    conn.commit()
+
+
+def set_claim_reserve(conn, claim_id, reserve_cents) -> None:
+    conn.execute("UPDATE claims SET reserve_cents = ? WHERE id = ?", (reserve_cents, claim_id))
+    conn.commit()
+
+
+def claims_by_status(conn, status) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM claims WHERE status = ? ORDER BY id DESC", (status,))]
