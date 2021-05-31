@@ -43,7 +43,7 @@ def settle_amount(claim_amount, limit, deductible, coinsurance_pct):
     """
     deductible_applied = min(deductible, claim_amount)
     after_deductible = max(0, claim_amount - deductible)
-    after_coinsurance = int(after_deductible * (100 - coinsurance_pct) / 100)
+    after_coinsurance = int(after_deductible * (100 - coinsurance_pct) / 100)  # insurer's share, then cap
     payout = min(limit, after_coinsurance)
     return payout, deductible_applied
 
