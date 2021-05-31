@@ -182,3 +182,17 @@ def set_claim_reserve(conn, claim_id, reserve_cents) -> None:
 
 def claims_by_status(conn, status) -> List[Dict]:
     return [dict(r) for r in conn.execute("SELECT * FROM claims WHERE status = ? ORDER BY id DESC", (status,))]
+
+
+
+def add_settlement(conn, claim_id, payout_cents, deductible_applied_cents) -> int:
+    cur = conn.execute(
+        "INSERT INTO settlements (claim_id, payout_cents, deductible_applied_cents, decided_at) VALUES (?, ?, ?, ?)",
+        (claim_id, payout_cents, deductible_applied_cents, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def claim_settlement(conn, claim_id) -> Optional[Dict]:
+    row = conn.execute("SELECT * FROM settlements WHERE claim_id = ?", (claim_id,)).fetchone()
+    return dict(row) if row else None
