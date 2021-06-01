@@ -19,4 +19,15 @@ premium = services.bind_policy(conn, pol, ["young_driver", "clean_record"])
 check(premium == int(round(100000 * 1.5 * 0.9)), "premium = base x risk multipliers")
 check(db.get_policy(conn, pol)["status"] == "active", "policy bound active")
 
+# claim under the limit: $2,000 - $500 deductible -> $1,500 x 80% = $1,200
+c1 = db.add_claim(conn, "CLM-1", pol, 200000, description="fender bender")
+services.open_review(conn, c1, 150000)
+payout = services.settle(conn, c1, collision)
+check(payout == 120000, "settlement waterfall (deductible + coinsurance)")
+check(db.get_claim(conn, c1)["status"] == "settled", "claim settled")
+# claim over the limit: capped at the coverage limit
+c2 = db.add_claim(conn, "CLM-2", pol, 1000000)
+payout2 = services.settle(conn, c2, collision)
+check(payout2 == 500000, "payout capped at the coverage limit")
+
 print("all tests passed")
