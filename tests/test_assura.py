@@ -30,4 +30,11 @@ c2 = db.add_claim(conn, "CLM-2", pol, 1000000)
 payout2 = services.settle(conn, c2, collision)
 check(payout2 == 500000, "payout capped at the coverage limit")
 
+# a claim below the deductible pays nothing
+c3 = db.add_claim(conn, "CLM-3", pol, 40000)
+payout3 = services.settle(conn, c3, collision)
+check(payout3 == 0, "claim under the deductible pays zero")
+st = services.settle_amount(0, 500000, 50000, 20)
+check(st == (0, 0), "zero claim settles to zero")
+
 print("all tests passed")
