@@ -74,3 +74,13 @@ def deny(conn, claim_id, reason=""):
     db.set_claim_status(conn, claim_id, "denied")
     db.set_claim_reserve(conn, claim_id, 0)
     db.log_event(conn, "claim.denied", reason)
+
+
+
+def issue_premium_invoice(conn, policy_id, period):
+    policy = db.get_policy(conn, policy_id)
+    if not policy:
+        raise ValueError("unknown policy")
+    if policy["status"] != "active":
+        raise TransitionError("policy is not active")
+    return db.add_invoice(conn, policy_id, period, policy["premium_cents"])
