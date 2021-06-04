@@ -196,3 +196,16 @@ def add_settlement(conn, claim_id, payout_cents, deductible_applied_cents) -> in
 def claim_settlement(conn, claim_id) -> Optional[Dict]:
     row = conn.execute("SELECT * FROM settlements WHERE claim_id = ?", (claim_id,)).fetchone()
     return dict(row) if row else None
+
+
+
+def add_adjuster(conn, name, email=None) -> int:
+    cur = conn.execute("INSERT INTO adjusters (name, email) VALUES (?, ?)", (name, email))
+    conn.commit()
+    return cur.lastrowid
+
+
+def assign_adjuster(conn, claim_id, adjuster_id) -> None:
+    conn.execute("INSERT OR IGNORE INTO claim_assignments (claim_id, adjuster_id, assigned_at) VALUES (?, ?, ?)",
+                 (claim_id, adjuster_id, _now()))
+    conn.commit()
