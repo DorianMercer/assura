@@ -209,3 +209,24 @@ def assign_adjuster(conn, claim_id, adjuster_id) -> None:
     conn.execute("INSERT OR IGNORE INTO claim_assignments (claim_id, adjuster_id, assigned_at) VALUES (?, ?, ?)",
                  (claim_id, adjuster_id, _now()))
     conn.commit()
+
+
+
+def add_invoice(conn, policy_id, period, amount_cents, due=None) -> int:
+    cur = conn.execute(
+        "INSERT INTO invoices (policy_id, period, amount_cents, due, created_at) VALUES (?, ?, ?, ?, ?)",
+        (policy_id, period, amount_cents, due, _now()))
+    conn.commit()
+    return cur.lastrowid
+
+
+def open_invoices(conn) -> List[Dict]:
+    return [dict(r) for r in conn.execute("SELECT * FROM invoices WHERE status = 'open' ORDER BY id DESC")]
+
+
+def pay_invoice(conn, invoice_id, method="card") -> None:
+    inv = conn.execute("SELECT * FROM invoices WHERE id = ?", (invoice_id,)).fetchone()
+    conn.execute("INSERT INTO payments (invoice_id, amount_cents, method, at) VALUES (?, ?, ?, ?)",
+                 (invoice_id, inv["amount_cents"], method, _now()))
+    conn.execute("UPDATE invoices SET status = 'paid' WHERE id = ?", (invoice_id,))
+    conn.commit()
