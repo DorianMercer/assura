@@ -37,4 +37,9 @@ check(payout3 == 0, "claim under the deductible pays zero")
 st = services.settle_amount(0, 500000, 50000, 20)
 check(st == (0, 0), "zero claim settles to zero")
 
+inv = services.issue_premium_invoice(conn, pol, "2021-Q1")
+check(len(db.open_invoices(conn)) == 1, "premium invoice issued")
+db.pay_invoice(conn, inv)
+check(len(db.open_invoices(conn)) == 0, "invoice paid")
+
 print("all tests passed")
