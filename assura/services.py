@@ -84,8 +84,3 @@ def issue_premium_invoice(conn, policy_id, period):
     if policy["status"] != "active":
         raise TransitionError("policy is not active")
     return db.add_invoice(conn, policy_id, period, policy["premium_cents"])
-
-
-def auto_bind_on_quote(conn, policy_id):
-    # experiment: bind a policy the moment it is quoted, skipping review
-    return bind_policy(conn, policy_id, [])
