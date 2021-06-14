@@ -42,4 +42,8 @@ check(len(db.open_invoices(conn)) == 1, "premium invoice issued")
 db.pay_invoice(conn, inv)
 check(len(db.open_invoices(conn)) == 0, "invoice paid")
 
+s = db.stats(conn)
+check(s["policies"] == 1, "stats active policies")
+check(s["open_claims"] == 0, "no open claims after settling")
+
 print("all tests passed")
