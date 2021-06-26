@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Underwriting desk</h1>
+<div class="kpi-grid">
+<div class="kpi k-navy"><span class="ico">&#128196;</span><div><div class="label">Active policies</div><div class="value">{{ stats.policies }}</div></div></div>
+<div class="kpi k-gold"><span class="ico">&#9881;</span><div><div class="label">Open claims</div><div class="value">{{ stats.open_claims }}</div></div></div>
+<div class="kpi k-red"><span class="ico">&#128176;</span><div><div class="label">Reserves</div><div class="value">${{ '%.0f'|format(stats.reserves/100) }}</div></div></div>
+<div class="kpi k-green"><span class="ico">&#129534;</span><div><div class="label">Premium due</div><div class="value">${{ '%.0f'|format(stats.premium_due/100) }}</div></div></div>
+</div>
+<div class="panel"><h2>Active policies</h2><table class="data">
+{% for p in policies %}<tr><td class="mono">{{ p.policy_no }}</td><td><span class="badge s-active">active</span></td><td class="right">${{ '%.2f'|format(p.premium_cents/100) }}</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

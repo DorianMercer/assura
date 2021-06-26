@@ -1,0 +1,8 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>assura</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><div class="layout">
+<aside class="sidebar"><div class="brand">ass<span>ura</span></div>
+<a href="/">Dashboard</a><a href="/policies">Policies</a><a href="/claims">Claims</a><a href="/billing">Billing</a></aside>
+<div class="main"><div class="topbar"><div>Mid-Atlantic branch</div><div class="me"><span class="avatar">UW</span></div></div>
+<div class="content">{% block content %}{% endblock %}</div></div></div></body></html>
