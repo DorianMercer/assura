@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Claims pipeline</h1>
+<div class="kanban">
+{% for status, items in cols.items() %}<div class="col"><h3>{{ status.replace('_',' ') }}</h3>
+{% for c in items %}<div class="tkt"><div class="no">{{ c.claim_no }}</div><div class="amt">${{ '%.2f'|format(c.amount_cents/100) }}</div></div>{% endfor %}
+</div>{% endfor %}
+</div>
+{% endblock %}
